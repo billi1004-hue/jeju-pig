@@ -47,10 +47,32 @@ th{color:var(--sub);font-weight:500;font-size:12px}
 td small{color:var(--sub)}
 footer{color:var(--sub);font-size:12px;line-height:1.6;margin:8px 2px 24px}
 .err{color:var(--up)}
+#ad{position:fixed;inset:0;z-index:50;background:#0d1117 url(ad.jpg) center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;transition:opacity .5s}
+#ad.hide{opacity:0;pointer-events:none}
+#ad .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%)}
+#ad .txt{position:relative;padding:0 24px 56px;max-width:720px;margin:0 auto;width:100%}
+#ad .txt b{display:block;font-size:30px;letter-spacing:-.5px}
+#ad .txt span{display:block;font-size:15px;opacity:.9;margin-top:6px}
+#ad button{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
+body.adon{overflow:hidden}
 @media (max-width:420px){.card .v{font-size:18px}.cards{gap:6px}.card{padding:10px 8px}}
 </style>
 </head>
-<body>
+<body class="adon">
+<div id="ad" role="dialog" aria-label="제주드림포크 광고">
+  <div class="shade"></div>
+  <button type="button" id="adskip">건너뛰기 <span id="adsec">4</span></button>
+  <div class="txt"><b>제주드림포크</b><span>제주돼지 · 제주한우 육가공유통</span></div>
+</div>
+<script>
+(() => {
+  const ad = document.getElementById('ad'), sec = document.getElementById('adsec');
+  let n = 4, t;
+  const close = () => { clearInterval(t); ad.classList.add('hide'); document.body.classList.remove('adon'); setTimeout(() => ad.remove(), 600); };
+  document.getElementById('adskip').addEventListener('click', close);
+  t = setInterval(() => { n--; sec.textContent = n; if (n <= 0) close(); }, 1000);
+})();
+</script>
 <div class="wrap">
   <header>
     <h1>제주돼지 경매시황</h1>
