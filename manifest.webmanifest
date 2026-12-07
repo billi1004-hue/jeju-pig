@@ -1,0 +1,9 @@
+{
+  "name": "제주돼지 경매시황",
+  "short_name": "제주돼지시황",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#1f3a5f",
+  "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]
+}

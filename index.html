@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주돼지 경매시황</title>
+<meta name="description" content="축산물품질평가원 다봄의 제주돼지 탕박 경락가격(등외제외)을 경매일마다 자동으로 모은 시황판">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{
+  --bg:#f6f4ef;--card:#ffffff;--ink:#1d2430;--sub:#5d6675;--line:#e3e0d8;
+  --black:#2b2b2b;--white:#c9762b;--total:#2f6db5;--up:#c8372d;--down:#2f6db5;--accent:#1f3a5f;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12161c;--card:#1b2129;--ink:#e9edf2;--sub:#9aa4b2;--line:#2c3440;
+  --black:#d9d9d9;--white:#f0a35a;--total:#6aa6ec;--up:#ff6b5e;--down:#6aa6ec;--accent:#9cc3f0;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header h1{font-size:22px;margin:4px 0 2px}
+header p{margin:0;color:var(--sub);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px}
+.card .k{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.card .v{font-size:22px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.card .v small{font-size:12px;font-weight:500;color:var(--sub)}
+.card .d{font-size:13px;margin-top:2px;font-variant-numeric:tabular-nums}
+.card .h{font-size:12px;color:var(--sub);margin-top:2px}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--sub)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.panel h2{font-size:15px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--sub);margin-bottom:4px;flex-wrap:wrap}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.tip{font-size:12px;color:var(--sub);min-height:18px;margin-top:4px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-weight:500;font-size:12px}
+td small{color:var(--sub)}
+footer{color:var(--sub);font-size:12px;line-height:1.6;margin:8px 2px 24px}
+.err{color:var(--up)}
+@media (max-width:420px){.card .v{font-size:18px}.cards{gap:6px}.card{padding:10px 8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>제주돼지 경매시황</h1>
+    <p id="when">불러오는 중…</p>
+  </header>
+
+  <section class="cards" id="cards"></section>
+
+  <section class="panel">
+    <h2>가격 흐름 <small style="color:var(--sub);font-weight:400">(원/kg, 등외제외)</small></h2>
+    <div class="tabs" id="tabs">
+      <button data-n="22" aria-pressed="true">1개월</button>
+      <button data-n="65">3개월</button>
+      <button data-n="130">6개월</button>
+      <button data-n="260">1년</button>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--black)"></span> 흑돼지</span>
+      <span><span class="dot" style="background:var(--white)"></span> 백돼지</span>
+      <span><span class="dot" style="background:var(--total)"></span> 전체</span>
+    </div>
+    <svg id="chart" viewBox="0 0 680 260" role="img" aria-label="경락가격 추이"></svg>
+    <div class="tip" id="tip">그래프를 누르면 그날 가격이 나옵니다.</div>
+  </section>
+
+  <section class="panel">
+    <h2>최근 경매일</h2>
+    <table>
+      <thead><tr><th>경매일</th><th>흑돼지</th><th>백돼지</th><th>전체</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    출처: 축산물품질평가원 축산유통정보 다봄(ekapepia.com) 돼지도체 경락가격, 제주돼지 등급별 · 탕박 · 등외제외 · 성별 전체.<br>
+    괄호 안 숫자는 등외제외 낙찰두수입니다. 당일 가격은 다음 날 10시까지 바뀔 수 있습니다.<br>
+    경매가 있는 날 저녁과 다음 날 오전에 자동으로 갱신됩니다. 제주드림포크 정리.
+  </footer>
+</div>
+
+<script>
+const WD = ['일','월','화','수','목','금','토'];
+const fmt = n => n.toLocaleString('ko-KR');
+const md = s => { const d = new Date(s + 'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`; };
+const chg = (a, b) => {
+  if (b == null || !a || !b) return '<span class="flat">-</span>';
+  const d = a - b;
+  return d > 0 ? `<span class="up">▲${fmt(d)}</span>` : d < 0 ? `<span class="down">▼${fmt(-d)}</span>` : '<span class="flat">-</span>';
+};
+let DATA = [], N = 22;
+
+function cards() {
+  const t = DATA[DATA.length - 1], p = DATA[DATA.length - 2];
+  document.getElementById('when').textContent = `${md(t.date)} 경매 기준 · 전 경매일 ${md(p.date)} 대비`;
+  const items = [['🐗 흑돼지', 'black', '--black'], ['🐷 백돼지', 'white', '--white'], ['전체', 'total', '--total']];
+  document.getElementById('cards').innerHTML = items.map(([name, k, c]) => `
+    <div class="card">
+      <div class="k"><span class="dot" style="background:var(${c})"></span>${name}</div>
+      <div class="v">${t[k] ? fmt(t[k]) : '-'}<small>원</small></div>
+      <div class="d">${chg(t[k], p[k])}</div>
+      <div class="h">${fmt(t[k + 'H'])}두</div>
+    </div>`).join('');
+}
+
+function table() {
+  const rows = DATA.slice(-15).reverse();
+  document.getElementById('rows').innerHTML = rows.map((r, i) => {
+    const p = DATA[DATA.length - 2 - i];
+    const cell = k => r[k] ? `${fmt(r[k])} ${chg(r[k], p && p[k])}<br><small>${fmt(r[k + 'H'])}두</small>` : '-';
+    return `<tr><td>${md(r.date)}</td><td>${cell('black')}</td><td>${cell('white')}</td><td>${cell('total')}</td></tr>`;
+  }).join('');
+}
+
+function chart() {
+  const svg = document.getElementById('chart'), W = Math.max(300, Math.round(svg.clientWidth || 680)), H = 240, L = 46, R = 8, T = 12, B = 26;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const d = DATA.slice(-N);
+  const vals = d.flatMap(r => [r.black, r.white, r.total]).filter(v => v > 0);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.08 || 200; lo = Math.floor((lo - pad) / 500) * 500; hi = Math.ceil((hi + pad) / 500) * 500;
+  const x = i => L + (d.length === 1 ? 0 : i * (W - L - R) / (d.length - 1));
+  const y = v => T + (hi - v) * (H - T - B) / (hi - lo);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let g = '';
+  const step = (hi - lo) / 500 > 8 ? 1000 : 500;
+  for (let v = lo; v <= hi; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--line')}"/><text x="${L - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="${css('--sub')}">${fmt(v)}</text>`;
+  const every = Math.max(1, Math.round(d.length / Math.max(3, Math.floor(W / 90))));
+  d.forEach((r, i) => { if (i % every === 0 || i === d.length - 1) g += `<text x="${x(i)}" y="${H - 8}" font-size="11" text-anchor="${i === d.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}" fill="${css('--sub')}">${md(r.date).replace(/\(.\)/, '')}</text>`; });
+  const line = (k, c) => {
+    const pts = d.map((r, i) => r[k] > 0 ? `${x(i).toFixed(1)},${y(r[k]).toFixed(1)}` : null).filter(Boolean);
+    return `<polyline fill="none" stroke="${css(c)}" stroke-width="2.2" stroke-linejoin="round" points="${pts.join(' ')}"/>`;
+  };
+  g += line('total', '--total') + line('white', '--white') + line('black', '--black');
+  g += `<line id="cur" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="${css('--sub')}" stroke-dasharray="3 3" visibility="hidden"/>`;
+  g += `<rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="hit"/>`;
+  svg.innerHTML = g;
+  const hit = svg.querySelector('#hit'), cur = svg.querySelector('#cur'), tip = document.getElementById('tip');
+  const show = ev => {
+    const b = svg.getBoundingClientRect(), px = (ev.clientX - b.left) * W / b.width;
+    const i = Math.max(0, Math.min(d.length - 1, Math.round((px - L) * (d.length - 1) / (W - L - R))));
+    const r = d[i];
+    cur.setAttribute('x1', x(i)); cur.setAttribute('x2', x(i)); cur.setAttribute('visibility', 'visible');
+    tip.textContent = `${md(r.date)}  흑 ${r.black ? fmt(r.black) : '-'} · 백 ${r.white ? fmt(r.white) : '-'} · 전체 ${fmt(r.total)} 원/kg`;
+  };
+  hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show);
+}
+
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  N = +b.dataset.n;
+  document.querySelectorAll('#tabs button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  chart();
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', chart);
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => DATA.length && chart(), 150); });
+
+fetch('data/auction.csv?t=' + Date.now()).then(r => r.text()).then(t => {
+  DATA = t.trim().split('\n').slice(1).map(l => {
+    const [date, b, bh, a, ah, w, wh] = l.split(',');
+    return { date, black: +b, blackH: +bh, total: +a, totalH: +ah, white: +w, whiteH: +wh };
+  }).filter(r => r.total > 0);
+  cards(); chart(); table();
+}).catch(() => { document.getElementById('when').innerHTML = '<span class="err">자료를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</span>'; });
+</script>
+</body>
+</html>
