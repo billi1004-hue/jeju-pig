@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#1f3a5f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
+<link rel="preload" href="ad.jpg" as="image">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{
@@ -70,7 +71,11 @@ body.adon{overflow:hidden}
   let n = 4, t;
   const close = () => { clearInterval(t); ad.classList.add('hide'); document.body.classList.remove('adon'); setTimeout(() => ad.remove(), 600); };
   document.getElementById('adskip').addEventListener('click', close);
-  t = setInterval(() => { n--; sec.textContent = n; if (n <= 0) close(); }, 1000);
+  // 사진이 다 받아진 뒤부터 4초를 센다 (느린 휴대폰에서 사진 없이 지나가지 않게). 8초 안에 못 받으면 그냥 센다.
+  let started = false;
+  const start = () => { if (started) return; started = true; t = setInterval(() => { n--; sec.textContent = n; if (n <= 0) close(); }, 1000); };
+  const img = new Image(); img.onload = img.onerror = start; img.src = 'ad.jpg';
+  setTimeout(start, 8000);
 })();
 </script>
 <div class="wrap">
