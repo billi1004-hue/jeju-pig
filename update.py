@@ -41,7 +41,37 @@ def fetch(date):
     return None
 
 
+def kst_now():
+    return dt.datetime.now(ZoneInfo("Asia/Seoul"))
+
+
 def main():
+    """저녁(월~토 17:30 이후)에는 오늘 경매값이 다봄에 뜰 때까지 10분마다 다시 받는다(자정까지).
+    오늘 값이 이미 CSV에 있으면 한 번만 받고 끝낸다."""
+    ok = once()
+    now = kst_now()
+    today = now.date().isoformat()
+    if now.weekday() == 6 or (now.hour, now.minute) < (17, 30):
+        if not ok:
+            sys.exit(1)  # 다봄 접속 전부 실패 → 워크플로가 다시 실행을 건다
+        return
+    while not has(today):
+        left = (dt.datetime.combine(now.date() + dt.timedelta(days=1), dt.time(0, 0), now.tzinfo) - kst_now()).total_seconds()
+        if left < 660:
+            print("자정까지 오늘 경매값이 뜨지 않음 (경매 없는 날일 수 있음). 내일 오전 실행이 다시 확인함")
+            return
+        print(f"{kst_now():%H:%M} 오늘({today}) 값 아직 없음, 10분 뒤 다시")
+        sys.stdout.flush()
+        time.sleep(600)
+        once()
+
+
+def has(date):
+    with CSV.open(encoding="utf-8") as f:
+        return any(r["date"] == date for r in csv.DictReader(f))
+
+
+def once():
     rows = {}
     with CSV.open(encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -67,9 +97,9 @@ def main():
         w.writerow(HEADER)
         for k in sorted(rows):
             w.writerow([k] + rows[k])
-    print(f"받은 경매일 {got}, 마지막 {max(rows)}, 실패 {failed}")
-    if failed and not got:
-        sys.exit(1)
+    print(f"{kst_now():%H:%M} 받은 경매일 {got}, 마지막 {max(rows)}, 실패 {failed}")
+    sys.stdout.flush()
+    return not (failed and not got)
 
 
 if __name__ == "__main__":
