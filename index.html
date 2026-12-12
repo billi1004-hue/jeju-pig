@@ -10,6 +10,7 @@
 <link rel="icon" href="icon.png">
 <link rel="preload" href="ad.jpg" as="image">
 <link rel="preload" href="dance_group.webp" as="image">
+<link rel="preload" href="logo_white.png" as="image">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{
@@ -58,12 +59,16 @@ h2 small{color:var(--sub);font-weight:400}
 .note{font-size:12px;color:var(--sub);margin-top:8px}
 #ad{position:fixed;inset:0;z-index:50;background:#0d1117 url(ad.jpg) center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;transition:opacity .5s}
 #ad.hide{opacity:0;pointer-events:none}
-#ad .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.15) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%)}
+#ad .shade{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.65) 0%,rgba(0,0,0,.35) 16%,rgba(0,0,0,0) 35%,rgba(0,0,0,.75) 100%)}
 #ad .txt{position:relative;padding:0 24px 56px;max-width:720px;margin:0 auto;width:100%}
 #ad .txt b{display:block;font-size:30px;letter-spacing:-.5px}
 #ad .txt span{display:block;font-size:15px;opacity:.9;margin-top:6px}
 #ad button{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
 body.adon{overflow:hidden}
+#ad .txt{text-align:center}
+#ad .txt .logo{margin-left:auto;margin-right:auto}
+#ad .adtitle{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(10,14,20,.82);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:10px 20px;top:calc(max(16px,env(safe-area-inset-top)) + 52px);text-align:center;font-size:clamp(24px,7.4vw,36px);font-weight:800;letter-spacing:-1px;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.7)}
+#ad .txt .logo{display:block;width:min(78%,320px);height:auto;margin-bottom:8px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
 #ad .dance{position:relative;margin:0 auto 14px;width:100%;max-width:460px;padding:0 8px}
 #ad .dance img{display:block;width:100%;height:auto;max-height:32vh;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
 </style>
@@ -71,9 +76,10 @@ body.adon{overflow:hidden}
 <body class="adon">
 <div id="ad" role="dialog" aria-label="제주드림포크 광고">
   <div class="shade"></div>
+  <div class="adtitle">제주돼지 경매시황</div>
   <button type="button" id="adskip">건너뛰기 <span id="adsec">30</span></button>
   <div class="dance" aria-hidden="true"><img src="dance_group.webp" alt=""></div>
-  <div class="txt"><b>제주드림포크</b><span>제주돼지 · 제주한우 육가공유통</span></div>
+  <div class="txt"><img class="logo" src="logo_white.png" alt="Jeju Dream Pork"><span>제주드림포크 · 제주돼지 · 제주한우 육가공유통</span></div>
 </div>
 <script>
 (() => {
