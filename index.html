@@ -49,11 +49,7 @@ td small{color:var(--sub)}
 footer{color:var(--sub);font-size:12px;line-height:1.6;margin:8px 2px 24px}
 .err{color:var(--up)}
 h2 small{color:var(--sub);font-weight:400}
-.rep{display:grid;gap:8px;text-align:center;font-variant-numeric:tabular-nums}
-.rep .k{font-size:12px;color:var(--sub)}
-.rep .v{font-size:19px;font-weight:700;margin-top:2px}
-.rep .h{font-size:12px;color:var(--sub)}
-.hw{margin-top:10px}.hw th,.hw td{padding:6px 2px}
+.hw th,.hw td{padding:8px 2px}
 .note{font-size:12px;color:var(--sub);margin-top:8px}
 #ad{position:fixed;inset:0;z-index:50;background:#0d1117 url(ad.jpg) center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;transition:opacity .5s}
 #ad.hide{opacity:0;pointer-events:none}
@@ -93,22 +89,6 @@ body.adon{overflow:hidden}
 
   <section class="cards" id="cards"></section>
 
-  <section class="panel" id="pigrep" hidden>
-    <h2>제주돼지 이번 주 대표가격 <small id="pigrepwhen"></small></h2>
-    <div class="rep" id="pigrepv" style="grid-template-columns:repeat(3,1fr)"></div>
-  </section>
-
-  <section class="panel" id="hanwoo" hidden>
-    <h2>한우 경매가 <small>농협 음성공판장 · 원/kg</small></h2>
-    <div class="rep" id="hwrep" style="grid-template-columns:repeat(2,1fr)"></div>
-    <table class="hw">
-      <thead><tr><th rowspan="2">등급</th><th colspan="2" style="text-align:center">거세</th><th colspan="2" style="text-align:center">암</th></tr>
-      <tr><th>대표</th><th>최근</th><th>대표</th><th>최근</th></tr></thead>
-      <tbody id="hwrows"></tbody>
-    </table>
-    <div class="note" id="hwnote"></div>
-  </section>
-
   <section class="panel">
     <h2>가격 흐름 <small style="color:var(--sub);font-weight:400">(원/kg, 등외제외)</small></h2>
     <div class="tabs" id="tabs">
@@ -134,10 +114,20 @@ body.adon{overflow:hidden}
     </table>
   </section>
 
+  <section class="panel" id="hanwoo" hidden>
+    <h2>한우 이번 주 대표가격 <small>농협 음성공판장 · 원/kg</small></h2>
+    <table class="hw">
+      <thead><tr><th rowspan="2">등급</th><th colspan="2" style="text-align:center">거세</th><th colspan="2" style="text-align:center">암</th></tr>
+      <tr><th>대표</th><th>최근</th><th>대표</th><th>최근</th></tr></thead>
+      <tbody id="hwrows"></tbody>
+    </table>
+    <div class="note" id="hwnote"></div>
+  </section>
+
   <footer>
     출처: 축산물품질평가원 축산유통정보 다봄(ekapepia.com) 돼지도체 경락가격, 제주돼지 등급별 · 탕박 · 등외제외 · 성별 전체.<br>
-    이번 주 대표가격은 지난주 월~금 경매의 두수 가중평균(다봄 기간 조회값)입니다.<br>
-    한우: 농협 음성공판장 · 결함·도태권고우 제외 · 전체 값은 등외 제외.<br>
+    한우 이번 주 대표가격은 지난주 월~금 경매의 두수 가중평균(다봄 기간 조회값)입니다.<br>
+    한우: 농협 음성공판장 · 결함·도태권고우 제외 · No.는 근내지방도.<br>
     괄호 안 숫자는 등외제외 낙찰두수입니다. 당일 가격은 다음 날 10시까지 바뀔 수 있습니다.<br>
     경매가 있는 날 저녁과 다음 날 오전에 자동으로 갱신됩니다. 제주드림포크 정리.
   </footer>
@@ -226,29 +216,14 @@ function weekly(W) {
   const prev = k.toISOString().slice(0, 10);
   k.setUTCDate(k.getUTCDate() + 4);
   const range = `지난주 ${md(prev)}~${md(k.toISOString().slice(0, 10))} 평균`;
-  const wk = W.weeks[prev] || {};
-  const num = v => v ? fmt(v[0]) : '-';
-  if (wk.pig) {
-    document.getElementById('pigrep').hidden = false;
-    document.getElementById('pigrepwhen').textContent = range;
-    document.getElementById('pigrepv').innerHTML = [['흑돼지', 'black'], ['백돼지', 'white'], ['전체', 'total']].map(([n, key]) =>
-      `<div><div class="k">${n}</div><div class="v">${num(wk.pig[key])}</div><div class="h">${wk.pig[key] ? fmt(wk.pig[key][1]) + '두' : ''}</div></div>`).join('');
-  }
+  const h = W.weeks[prev] || {};
   const dates = Object.keys(W.days).sort();
   if (!dates.length) return;
-  const last = dates[dates.length - 1], day = W.days[last], h = wk.hanwoo || {};
+  const last = dates[dates.length - 1], day = W.days[last];
   document.getElementById('hanwoo').hidden = false;
-  document.getElementById('hwrep').innerHTML = [['거세', 'steer'], ['암', 'cow']].map(([n, s]) => {
-    const r = h[s] && h[s]['등외제외'], t = day[s] && day[s]['등외제외'];
-    return `<div><div class="k">${n} · 이번 주 대표가격</div><div class="v">${num(r)}</div><div class="h">${r ? fmt(r[1]) + '두' : ''}</div>
-      <div class="h">최근 ${num(t)}${t ? ` (${fmt(t[1])}두)` : ''}</div></div>`;
-  }).join('');
-  const grades = ['1++A','1++B','1++C','1+A','1+B','1+C','1A','1B','1C','2A','2B','2C','3A','3B','3C','등외'];
   const td = v => v ? `${fmt(v[0])}<br><small>${fmt(v[1])}두</small>` : '-';
-  document.getElementById('hwrows').innerHTML = grades.map(g => {
-    const c = [h.steer, day.steer, h.cow, day.cow].map(x => x && x[g]);
-    return c.some(Boolean) ? `<tr><td>${g}</td>${c.map(v => `<td>${td(v)}</td>`).join('')}</tr>` : '';
-  }).join('');
+  document.getElementById('hwrows').innerHTML = [['1++ No.9', 'no9'], ['1++ No.8', 'no8'], ['1++ No.7', 'no7'], ['1+', '1+']].map(([name, g]) =>
+    `<tr><td>${name}</td>${[h.steer, day.steer, h.cow, day.cow].map(x => `<td>${td(x && x[g])}</td>`).join('')}</tr>`).join('');
   document.getElementById('hwnote').textContent = `대표 = ${range} · 최근 = ${md(last)} 경매`;
 }
 

@@ -1,7 +1,8 @@
-"""음성공판장 한우 경락가격과 주간(월~금) 평균을 다봄에서 받아 data/weekly.json에 저장한다.
+"""음성공판장 한우 1++ No.9·8·7과 1+ 경락가격, 주간(월~금) 평균을 다봄에서 받아 data/weekly.json에 저장한다.
 
-- 한우: 농협음성, 거세·암, '결함·도태권고우 제외' 기준(다봄 화면 기본값), 원/kg(두수).
-- 주간 평균: 다봄에서 월~금 기간으로 조회한 값 그대로(두수 가중평균). 제주돼지도 같은 방식.
+- 농협음성, 거세·암, '결함·도태권고우 제외' 기준(다봄 화면 기본값), 원/kg(두수).
+- 다봄 '육질 등급별 조회' 값(육량 A·B·C 합산). No.는 근내지방도.
+- 주간 평균: 다봄에서 월~금 기간으로 조회한 값 그대로(두수 가중평균).
 """
 import datetime as dt
 import json
@@ -12,15 +13,14 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 OUT = Path(__file__).resolve().parent / "data" / "weekly.json"
-BASE = "https://www.ekapepia.com/v3/price/auction/period/{kind}/auctionPrice.do?searchStartDate={s}&searchEndDate={e}"
-COW = "&searchCondition=1&searchCondition1={sex}&searchCondition2=1&searchGubn=2"
-PIG = "&searchCondition=2&searchCondition1=&searchCondition2=4"
+BASE = "https://www.ekapepia.com/v3/price/auction/period/cow/auctionPrice.do?searchStartDate={s}&searchEndDate={e}"
+COW = "&searchCondition=1&searchCondition1={sex}&searchCondition2=2&searchGubn=2"
 SEX = {"steer": "3", "cow": "1"}
 WEEKS, DAYS = 8, 10  # 보관할 주 수, 경매일 수
 
 
-def rows(url):
-    """첫 번째 표의 행들을 글자만 뽑아 돌려준다."""
+def tables(url):
+    """화면의 표들을 [행][칸] 글자로 돌려준다."""
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     for attempt in range(3):
         try:
@@ -30,11 +30,11 @@ def rows(url):
             if attempt == 2:
                 raise
             time.sleep(10)
-    table = re.search(r"<table.*?</table>", html, re.S)
-    if not table:
+    out = [[[re.sub(r"<[^>]+>|\s|&nbsp;", "", c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+            for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S)] for t in re.findall(r"<table.*?</table>", html, re.S)]
+    if len(out) < 2:
         raise OSError("다봄 화면에서 표를 찾지 못함")
-    return [[re.sub(r"<[^>]+>|\s|&nbsp;", "", c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
-            for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", table.group(0), re.S)]
+    return out
 
 
 def cell(s):
@@ -43,24 +43,17 @@ def cell(s):
 
 
 def cow(s, e, sex):
-    """{'등외제외': [가격, 두수], '1++A': [...], ...}. 음성공판장 경매가 없으면 None"""
-    t = rows(BASE.format(kind="cow", s=s, e=e) + COW.format(sex=SEX[sex]))
-    col = t[1].index("농협음성") + 2  # 둘째 머리줄은 '품목'·'전국' 두 칸이 없다
-    out = {r[0]: cell(r[col]) for r in t[2:] if len(r) > col and r[0] != "평균" and cell(r[col])}
-    return out if "등외제외" in out else None
+    """{'no9': [가격, 두수], 'no8': ..., 'no7': ..., '1+': ...}. 음성공판장 경매가 없으면 {}"""
+    grade, fat = tables(BASE.format(s=s, e=e) + COW.format(sex=SEX[sex]))[:2]
+    # 둘째 머리줄은 '품목'·'전국'(지방도 표는 '근내지방도'까지) 칸이 없다
+    g, f = grade[1].index("농협음성") + 2, fat[1].index("농협음성") + 3
+    out = {"no" + r[1]: cell(r[f]) for r in fat[2:] if len(r) > f and r[0] == "1++" and r[1] in ("9", "8", "7")}
+    out.update({"1+": cell(r[g]) for r in grade[2:] if len(r) > g and r[0] == "1+"})
+    return {k: v for k, v in out.items() if v}
 
 
 def hanwoo(s, e):
-    got = {k: v for k in SEX if (v := cow(s, e, k))}
-    return got or None
-
-
-def pig(s, e):
-    for c in rows(BASE.format(kind="pig", s=s, e=e) + PIG):
-        if len(c) >= 13 and c[0] == "등외제외":
-            out = {k: cell(c[i]) for k, i in (("black", 9), ("white", 5), ("total", 1))}
-            return out if out["total"] else None
-    return None
+    return {k: v for k in SEX if (v := cow(s, e, k))}
 
 
 def update():
@@ -86,9 +79,9 @@ def update():
         e = min(s + dt.timedelta(days=4), today)
         if e < s:
             continue
-        h, p = hanwoo(key, e.isoformat()), pig(key, e.isoformat())
-        if h or p:
-            weeks[key] = {"hanwoo": h, "pig": p}
+        h = hanwoo(key, e.isoformat())
+        if h:
+            weeks[key] = h
         time.sleep(1)
 
     new = {"days": dict(sorted(days.items())[-DAYS:]), "weeks": dict(sorted(weeks.items())[-WEEKS:])}
