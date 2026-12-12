@@ -50,6 +50,10 @@ footer{color:var(--sub);font-size:12px;line-height:1.6;margin:8px 2px 24px}
 .err{color:var(--up)}
 h2 small{color:var(--sub);font-weight:400}
 .hw th,.hw td{padding:8px 2px}
+.chr{height:44px;width:auto;margin-left:auto}
+.card{position:relative}.card .chr{position:absolute;right:4px;bottom:4px;height:40px}
+.hwhead{display:flex;align-items:center;gap:8px}.hwhead h2{margin:0}
+.when2{margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:700;line-height:1.6}
 .note{font-size:12px;color:var(--sub);margin-top:8px}
 #ad{position:fixed;inset:0;z-index:50;background:#0d1117 url(ad.jpg) center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;transition:opacity .5s}
 #ad.hide{opacity:0;pointer-events:none}
@@ -115,13 +119,13 @@ body.adon{overflow:hidden}
   </section>
 
   <section class="panel" id="hanwoo" hidden>
-    <h2>한우 이번 주 대표가격 <small>농협 음성공판장 · 원/kg</small></h2>
+    <div class="hwhead"><h2>한우 이번 주 대표가격 <small>농협 음성공판장 · 원/kg</small></h2><img class="chr" src="halogi.png" alt="할로기"></div>
+    <div class="when2" id="hwnote"></div>
     <table class="hw">
       <thead><tr><th rowspan="2">등급</th><th colspan="2" style="text-align:center">거세</th><th colspan="2" style="text-align:center">암</th></tr>
       <tr><th>대표</th><th>최근</th><th>대표</th><th>최근</th></tr></thead>
       <tbody id="hwrows"></tbody>
     </table>
-    <div class="note" id="hwnote"></div>
   </section>
 
   <footer>
@@ -147,13 +151,13 @@ let DATA = [], N = 22;
 function cards() {
   const t = DATA[DATA.length - 1], p = DATA[DATA.length - 2];
   document.getElementById('when').textContent = `${md(t.date)} 경매 기준 · 전 경매일 ${md(p.date)} 대비`;
-  const items = [['🐗 흑돼지', 'black', '--black'], ['🐷 백돼지', 'white', '--white'], ['전체', 'total', '--total']];
-  document.getElementById('cards').innerHTML = items.map(([name, k, c]) => `
+  const items = [['흑돼지', 'black', '--black', 'dreami'], ['백돼지', 'white', '--white', 'aedoni'], ['전체', 'total', '--total']];
+  document.getElementById('cards').innerHTML = items.map(([name, k, c, img]) => `
     <div class="card">
       <div class="k"><span class="dot" style="background:var(${c})"></span>${name}</div>
       <div class="v">${t[k] ? fmt(t[k]) : '-'}<small>원</small></div>
       <div class="d">${chg(t[k], p[k])}</div>
-      <div class="h">${fmt(t[k + 'H'])}두</div>
+      <div class="h">${fmt(t[k + 'H'])}두</div>${img ? `<img class="chr" src="${img}.png" alt="">` : ''}
     </div>`).join('');
 }
 
@@ -224,7 +228,7 @@ function weekly(W) {
   const td = v => v ? `${fmt(v[0])}<br><small>${fmt(v[1])}두</small>` : '-';
   document.getElementById('hwrows').innerHTML = [['1++ No.9', 'no9'], ['1++ No.8', 'no8'], ['1++ No.7', 'no7'], ['1+', '1+']].map(([name, g]) =>
     `<tr><td>${name}</td>${[h.steer, day.steer, h.cow, day.cow].map(x => `<td>${td(x && x[g])}</td>`).join('')}</tr>`).join('');
-  document.getElementById('hwnote').textContent = `대표 = ${range} · 최근 = ${md(last)} 경매`;
+  document.getElementById('hwnote').innerHTML = `대표 = ${range}<br>최근 = ${md(last)} 경매`;
 }
 
 fetch('data/weekly.json?t=' + Date.now()).then(r => r.json()).then(weekly).catch(() => {});
