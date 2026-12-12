@@ -43,7 +43,7 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "jeju-pig-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/auction.csv
+          git add data/auction.csv data/weekly.json
           if git diff --cached --quiet; then
             # 바뀐 게 없어도 수동 실행이면 배포한다
             if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "deploy=yes" >> "$GITHUB_OUTPUT"; else echo "deploy=no" >> "$GITHUB_OUTPUT"; fi

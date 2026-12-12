@@ -99,6 +99,12 @@ def once():
             w.writerow([k] + rows[k])
     print(f"{kst_now():%H:%M} 받은 경매일 {got}, 마지막 {max(rows)}, 실패 {failed}")
     sys.stdout.flush()
+    # 음성공판장 한우·주간 평균 (실패해도 돼지 시황 갱신은 계속)
+    try:
+        import weekly
+        weekly.update()
+    except Exception as e:
+        print(f"주간·한우 수집 실패: {e}", flush=True)
     return not (failed and not got)
 
 
