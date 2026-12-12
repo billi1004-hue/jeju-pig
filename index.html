@@ -9,9 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.png">
 <link rel="preload" href="ad.jpg" as="image">
-<link rel="preload" href="dance_dreami.webp" as="image">
-<link rel="preload" href="dance_aedoni.png" as="image">
-<link rel="preload" href="dance_halogi.png" as="image">
+<link rel="preload" href="dance_group.webp" as="image">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
 :root{
@@ -66,21 +64,15 @@ h2 small{color:var(--sub);font-weight:400}
 #ad .txt span{display:block;font-size:15px;opacity:.9;margin-top:6px}
 #ad button{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer}
 body.adon{overflow:hidden}
-#ad .dance{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:0 auto 14px;width:100%;max-width:420px}
-#ad .dance img{height:clamp(110px,22vh,170px);width:auto;max-width:33%;object-fit:contain;transform-origin:50% 100%;animation:dance .8s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
-#ad .dance img:nth-child(2){animation-name:dance2}
-#ad .dance img:nth-child(3){animation-delay:-.4s}
-#ad .dance img.real{animation:none}
-@keyframes dance{0%,100%{transform:translateY(0) rotate(-8deg) scale(1.04,.96)}25%{transform:translateY(-22px) rotate(0) scale(.97,1.04)}50%{transform:translateY(0) rotate(8deg) scale(1.04,.96)}75%{transform:translateY(-22px) rotate(0) scale(.97,1.04)}}
-@keyframes dance2{0%,100%{transform:translateY(-24px) scale(.97,1.04)}20%{transform:translateY(0) scale(1.08,.92)}50%{transform:translateY(-24px) rotate(10deg)}70%{transform:translateY(0) scale(1.08,.92)}}
-@media (max-width:420px){.card .v{font-size:18px}.cards{gap:6px}.card{padding:10px 8px}}
+#ad .dance{position:relative;margin:0 auto 14px;width:100%;max-width:460px;padding:0 8px}
+#ad .dance img{display:block;width:100%;height:auto;max-height:32vh;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
 </style>
 </head>
 <body class="adon">
 <div id="ad" role="dialog" aria-label="제주드림포크 광고">
   <div class="shade"></div>
   <button type="button" id="adskip">건너뛰기 <span id="adsec">30</span></button>
-  <div class="dance" aria-hidden="true"><img class="real" src="dance_dreami.webp" alt=""><img src="dance_aedoni.png" alt=""><img src="dance_halogi.png" alt=""></div>
+  <div class="dance" aria-hidden="true"><img src="dance_group.webp" alt=""></div>
   <div class="txt"><b>제주드림포크</b><span>제주돼지 · 제주한우 육가공유통</span></div>
 </div>
 <script>
